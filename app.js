@@ -12,11 +12,11 @@
     const FIXED_RATES = Object.freeze({
         three: 100,
         red: 500,
-        black: 300,
-        joker: 800
+        black: 300
     });
 
     const DEFAULT_CUSTOM_RATES = Object.freeze({
+        joker: 800,
         five: 2500,
         seven: 3500
     });
@@ -155,11 +155,12 @@
             ? 100
             : 0;
 
-        const countersTotal = Object.keys(FIXED_RATES)
-            .concat('five', 'seven')
-            .reduce((sum, key) => {
+        const countersTotal = COUNTERS.reduce(
+            (sum, { key }) => {
                 return sum + subtotal(entry, key);
-            }, 0);
+            },
+            0
+        );
 
         return finishBonus + entry.cards + countersTotal;
     }
@@ -978,10 +979,7 @@
                     ? 'Sortie : +100 pts'
                     : 'Pas de bonus de sortie';
 
-            const keys = Object.keys(FIXED_RATES)
-                .concat('five', 'seven');
-
-            for (const key of keys) {
+            for (const { key } of COUNTERS) {
                 $(`[data-sub="${key}"]`, card).textContent =
                     format(subtotal(entry, key));
 
@@ -1246,7 +1244,7 @@
             ? state.rates
             : customRates;
 
-        for (const key of ['five', 'seven']) {
+        for (const key of Object.keys(DEFAULT_CUSTOM_RATES)) {
             const input = $(`#rate-${key}`);
 
             input.value = String(values[key]);
@@ -1285,10 +1283,14 @@
             return;
         }
 
-        customRates = validateRates({
-            five: $('#rate-five').valueAsNumber,
-            seven: $('#rate-seven').valueAsNumber
-        });
+        customRates = validateRates(
+            Object.fromEntries(
+                Object.keys(DEFAULT_CUSTOM_RATES).map((key) => [
+                    key,
+                    $(`#rate-${key}`).valueAsNumber
+                ])
+            )
+        );
 
         try {
             localStorage.setItem(
@@ -1309,11 +1311,9 @@
             return;
         }
 
-        $('#rate-five').value =
-            String(DEFAULT_CUSTOM_RATES.five);
-
-        $('#rate-seven').value =
-            String(DEFAULT_CUSTOM_RATES.seven);
+        for (const [key, value] of Object.entries(DEFAULT_CUSTOM_RATES)) {
+            $(`#rate-${key}`).value = String(value);
+        }
 
         rateForm.requestSubmit();
     });

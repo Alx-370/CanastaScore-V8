@@ -1,8 +1,9 @@
+
 'use strict';
 
 const CACHE_PREFIX = `canasta-${self.registration.scope}-`;
 
-const CACHE_NAME = `${CACHE_PREFIX}v8.0.2`;
+const CACHE_NAME = `${CACHE_PREFIX}v8.1.0`;
 
 const FILES = [
     './',
@@ -13,7 +14,7 @@ const FILES = [
     './icons/icon-192.png',
     './icons/icon-512.png',
     './icons/maskable-512.png',
-    './icons/apple-touch-icon.png',
+    './icons/apple-touch-icon.png'
 ];
 
 const ASSETS = new Set(
@@ -25,12 +26,9 @@ const ASSETS = new Set(
     })
 );
 
-
 self.addEventListener('install', (event) => {
-
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
-
             const requests = FILES.map((file) => {
                 return new Request(file, {
                     cache: 'reload'
@@ -38,26 +36,19 @@ self.addEventListener('install', (event) => {
             });
 
             return cache.addAll(requests);
-
         })
     );
-
 });
 
-
 self.addEventListener('activate', (event) => {
-
     event.waitUntil((async () => {
-
         const keys = await caches.keys();
 
         const oldCaches = keys.filter((key) => {
-
             return (
                 key.startsWith(CACHE_PREFIX) &&
                 key !== CACHE_NAME
             );
-
         });
 
         await Promise.all(
@@ -67,14 +58,10 @@ self.addEventListener('activate', (event) => {
         );
 
         await self.clients.claim();
-
     })());
-
 });
 
-
 self.addEventListener('fetch', (event) => {
-
     const request = event.request;
 
     if (request.method !== 'GET') {
@@ -86,7 +73,6 @@ self.addEventListener('fetch', (event) => {
     }
 
     event.respondWith((async () => {
-
         const cache = await caches.open(CACHE_NAME);
 
         const cached = await cache.match(request);
@@ -96,7 +82,5 @@ self.addEventListener('fetch', (event) => {
         }
 
         return fetch(request);
-
     })());
-
 });

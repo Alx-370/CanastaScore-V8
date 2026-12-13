@@ -1,5 +1,7 @@
+
 :root {
     color-scheme: light;
+
     --bg: #f4f3ed;
     --paper: #fffefa;
     --ink: #19392f;
@@ -20,11 +22,12 @@ body {
     margin: 0;
     background: var(--bg);
     color: var(--ink);
-    font: 16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font: 16px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     min-height: 100dvh;
 }
 
-button, input {
+button,
+input {
     font: inherit;
 }
 
@@ -34,11 +37,12 @@ button {
 }
 
 button:disabled {
-    opacity: .42;
+    opacity: 0.42;
     cursor: not-allowed;
 }
 
-button:focus-visible, input:focus-visible {
+button:focus-visible,
+input:focus-visible {
     outline: 3px solid #d5ab61;
     outline-offset: 2px;
 }
@@ -50,7 +54,7 @@ header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 max(20px,calc((100vw - 760px)/2));
+    padding: 0 max(20px, calc((100vw - 760px) / 2));
     border-bottom: 1px solid #ffffff19;
 }
 
@@ -63,7 +67,7 @@ header {
 .brand strong {
     font-size: 27px;
     font-weight: 850;
-    letter-spacing: -1.6px;
+    letter-spacing: -0.059em;
     line-height: 1;
 }
 
@@ -101,7 +105,7 @@ header {
     box-shadow: 0 2px 6px #0003;
 }
 
-.logo span+span {
+.logo span + span {
     color: #174a39;
     transform: rotate(12deg) translateX(7px);
 }
@@ -152,7 +156,8 @@ main {
     color: var(--green);
 }
 
-.step.active i, .step.done i {
+.step.active i,
+.step.done i {
     background: var(--green);
     border-color: var(--green);
     color: white;
@@ -169,7 +174,7 @@ main {
 }
 
 .hero {
-    background: linear-gradient(125deg,#174b3b,#24634e);
+    background: linear-gradient(125deg, #174b3b, #24634e);
     color: #fff;
     border-radius: 24px;
     padding: 24px;
@@ -179,12 +184,12 @@ main {
     margin-bottom: 20px;
 }
 
-.hero:after {
+.hero::after {
     content: '♣';
     position: absolute;
     right: -5px;
     bottom: -80px;
-    font: 220px Georgia;
+    font: 220px Georgia, serif;
     color: #ffffff0b;
     pointer-events: none;
 }
@@ -198,8 +203,8 @@ main {
 }
 
 .hero h1 {
-    font-size: clamp(27px,6.6vw,38px);
-    letter-spacing: -1.2px;
+    font-size: clamp(27px, 6.6vw, 38px);
+    letter-spacing: -0.04em;
     margin: 6px 0 4px;
     line-height: 1.1;
 }
@@ -211,7 +216,8 @@ main {
     max-width: 450px;
 }
 
-.panel, .player {
+.panel,
+.player {
     background: var(--paper);
     border: 1px solid var(--line);
     border-radius: 19px;
@@ -286,7 +292,8 @@ main {
     color: #8b968b;
 }
 
-.remove, .square {
+.remove,
+.square {
     background: transparent;
     border: 1px solid var(--line);
     border-radius: 11px;
@@ -307,7 +314,8 @@ main {
     font-weight: 750;
 }
 
-.hint, .storage {
+.hint,
+.storage {
     color: var(--muted);
     font-size: 12px;
     margin: 12px 2px;
@@ -431,7 +439,7 @@ main {
     line-height: 1.1;
     font-weight: 850;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -.7px;
+    letter-spacing: -0.028em;
     flex-shrink: 0;
 }
 
@@ -442,7 +450,7 @@ main {
 }
 
 .negative {
-    color: var(--red)!important;
+    color: var(--red) !important;
 }
 
 .field {
@@ -566,7 +574,8 @@ main {
     align-items: center;
 }
 
-.primary, .secondary {
+.primary,
+.secondary {
     min-height: 52px;
     border-radius: 14px;
     padding: 12px 16px;
@@ -642,13 +651,15 @@ table {
     white-space: nowrap;
 }
 
-th, td {
+th,
+td {
     text-align: right;
     border-bottom: 1px solid var(--line);
     padding: 11px 9px;
 }
 
-th:first-child, td:first-child {
+th:first-child,
+td:first-child {
     text-align: left;
     position: sticky;
     left: 0;
@@ -675,73 +686,14 @@ td:last-child {
     color: var(--gold);
 }
 
-input::-webkit-inner-spin-button, input::-webkit-outer-spin-button {
+input::-webkit-inner-spin-button,
+input::-webkit-outer-spin-button {
     -webkit-appearance: none;
     margin: 0;
 }
 
-input[type=number] {
+input[type="number"] {
     appearance: textfield;
-}
-
-@media (max-width:370px) {
-    main {
-        padding-left: 12px;
-        padding-right: 12px;
-    }
-
-    .player, .panel {
-        padding: 12px;
-    }
-
-    .counter button {
-        width: 34px;
-    }
-
-    .counter input {
-        width: 37px;
-    }
-
-    .field .value {
-        width: 45px;
-    }
-
-    .step {
-        font-size: 11px;
-    }
-
-    .step i {
-        width: 20px;
-        height: 20px;
-    }
-
-    .hero {
-        padding: 19px;
-    }
-
-}
-
-@media (min-width:650px) {
-    .hero {
-        padding: 30px;
-    }
-
-    .player, .panel {
-        padding: 22px;
-    }
-
-    .field {
-        gap: 16px;
-    }
-
-    .counter button {
-        width: 46px;
-    }
-
-    .numeric {
-        width: 145px;
-    }
-
 }
 
 .header-tools {
@@ -765,98 +717,6 @@ input[type=number] {
     background: #ffffff20;
 }
 
-:root[data-theme="dark"] {
-    color-scheme: dark;
-    --bg: #101b17;
-    --paper: #1b2a23;
-    --ink: #edf5ee;
-    --muted: #a9bcb0;
-    --line: #34473c;
-    --green: #a3d8b8;
-    --green2: #27634c;
-    --gold: #e5ba76;
-    --red: #ff929d;
-    --shadow: 0 6px 24px #0002;
-}
-
-[data-theme="dark"] header {
-    background: #101e19;
-    border-bottom-color: #34473c;
-}
-
-[data-theme="dark"] .hero {
-    background: linear-gradient(125deg,#183e32,#225540);
-}
-
-[data-theme="dark"] .step {
-    color: #a1b4a8;
-}
-
-[data-theme="dark"] .step.active, [data-theme="dark"] .step.done {
-    color: var(--green);
-}
-
-[data-theme="dark"] .step i {
-    border-color: #52665a;
-}
-
-[data-theme="dark"] .step.active i, [data-theme="dark"] .step.done i {
-    color: #13271e;
-    border-color: var(--green);
-}
-
-[data-theme="dark"] .step-line {
-    background: var(--line);
-}
-
-[data-theme="dark"] .count, [data-theme="dark"] .avatar, [data-theme="dark"] .roundnav button.done:not(.current), [data-theme="dark"] .rank .position, [data-theme="dark"] .cumul {
-    background: #263c30;
-}
-
-[data-theme="dark"] .input, [data-theme="dark"] .finisher-list button {
-    background: #14231c;
-    border-color: #405548;
-    color: var(--ink);
-}
-
-[data-theme="dark"] .input::placeholder {
-    color: #91a398;
-}
-
-[data-theme="dark"] .add {
-    background: #20362a;
-    border-color: #557461;
-}
-
-[data-theme="dark"] .counter button, [data-theme="dark"] .sign {
-    background: #2a4033;
-    border-color: #405548;
-}
-
-[data-theme="dark"] .roundnav button.current, [data-theme="dark"] .finisher-list button.selected, [data-theme="dark"] .primary {
-    background: #a3d8b8;
-    color: #14271d;
-    border-color: #a3d8b8;
-}
-
-[data-theme="dark"] .primary:hover {
-    background: #b8e4c9;
-}
-
-[data-theme="dark"] .secondary {
-    border-color: #52665a;
-}
-
-[data-theme="dark"] .actions {
-    background: #101b17f5;
-    border-top-color: var(--line);
-}
-
-[data-theme="dark"] .rank.first .position {
-    background: #e5ba76;
-    color: #513916;
-}
-
 .field .three-bonus {
     color: var(--green);
     font-weight: 650;
@@ -864,41 +724,28 @@ input[type=number] {
     line-height: 1.35;
 }
 
-/* Libellé des canastas de jokers : doré, adapté à chaque thème. */
+.joker-label,
 .field .joker-label {
     color: #91651e;
 }
 
-[data-theme="dark"] .field .joker-label {
-    color: #e5ba76;
+.five-label,
+.field .five-label {
+    color: #7650a5;
 }
 
+.seven-label,
+.field .seven-label {
+    color: #176f90;
+}
 
-/* Indicateur du nombre total de manches. */
 .round-total {
     color: #b4d2bf;
     font-size: 0.55em;
 }
 
-/* Paramètres et orientation portrait. */
 [hidden] {
     display: none !important;
-}
-
-.five-label, .field .five-label {
-    color: #7650a5;
-}
-
-.seven-label, .field .seven-label {
-    color: #176f90;
-}
-
-[data-theme="dark"] .five-label, [data-theme="dark"] .field .five-label {
-    color: #d3b3ff;
-}
-
-[data-theme="dark"] .seven-label, [data-theme="dark"] .field .seven-label {
-    color: #88d4ef;
 }
 
 #settings {
@@ -928,7 +775,8 @@ body:has(#settings[open]) {
     gap: 12px;
 }
 
-.settings-head h2, .settings-section h3 {
+.settings-head h2,
+.settings-section h3 {
     margin: 0;
 }
 
@@ -960,7 +808,6 @@ body:has(#settings[open]) {
     gap: 8px;
 }
 
-/* Icônes vectorielles : taille et couleur héritées du thème. */
 .icon {
     display: block;
     width: 24px;
@@ -1016,7 +863,6 @@ body:has(#settings[open]) {
     outline-offset: 3px;
 }
 
-/* Le radio reste accessible au clavier et aux lecteurs d'écran. */
 .theme-option input {
     position: absolute;
     width: 1px;
@@ -1080,7 +926,8 @@ body:has(#settings[open]) {
     color: var(--ink);
 }
 
-#rotate-screen h1, #rotate-screen p {
+#rotate-screen h1,
+#rotate-screen p {
     margin: 0;
 }
 
@@ -1108,4 +955,182 @@ body:has(#settings[open]) {
 :root[data-landscape="true"] main,
 :root[data-landscape="true"] #actions {
     visibility: hidden;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --bg: #101b17;
+    --paper: #1b2a23;
+    --ink: #edf5ee;
+    --muted: #a9bcb0;
+    --line: #34473c;
+    --green: #a3d8b8;
+    --green2: #27634c;
+    --gold: #e5ba76;
+    --red: #ff929d;
+    --shadow: 0 6px 24px #0002;
+}
+
+[data-theme="dark"] header {
+    background: #101e19;
+    border-bottom-color: #34473c;
+}
+
+[data-theme="dark"] .hero {
+    background: linear-gradient(125deg, #183e32, #225540);
+}
+
+[data-theme="dark"] .step {
+    color: #a1b4a8;
+}
+
+[data-theme="dark"] .step.active,
+[data-theme="dark"] .step.done {
+    color: var(--green);
+}
+
+[data-theme="dark"] .step i {
+    border-color: #52665a;
+}
+
+[data-theme="dark"] .step.active i,
+[data-theme="dark"] .step.done i {
+    color: #13271e;
+    border-color: var(--green);
+}
+
+[data-theme="dark"] .step-line {
+    background: var(--line);
+}
+
+[data-theme="dark"] .count,
+[data-theme="dark"] .avatar,
+[data-theme="dark"] .roundnav button.done:not(.current),
+[data-theme="dark"] .rank .position,
+[data-theme="dark"] .cumul {
+    background: #263c30;
+}
+
+[data-theme="dark"] .input,
+[data-theme="dark"] .finisher-list button {
+    background: #14231c;
+    border-color: #405548;
+    color: var(--ink);
+}
+
+[data-theme="dark"] .input::placeholder {
+    color: #91a398;
+}
+
+[data-theme="dark"] .add {
+    background: #20362a;
+    border-color: #557461;
+}
+
+[data-theme="dark"] .counter button,
+[data-theme="dark"] .sign {
+    background: #2a4033;
+    border-color: #405548;
+}
+
+[data-theme="dark"] .roundnav button.current,
+[data-theme="dark"] .finisher-list button.selected,
+[data-theme="dark"] .primary {
+    background: #a3d8b8;
+    color: #14271d;
+    border-color: #a3d8b8;
+}
+
+[data-theme="dark"] .primary:hover {
+    background: #b8e4c9;
+}
+
+[data-theme="dark"] .secondary {
+    border-color: #52665a;
+}
+
+[data-theme="dark"] .actions {
+    background: #101b17f5;
+    border-top-color: var(--line);
+}
+
+[data-theme="dark"] .rank.first .position {
+    background: #e5ba76;
+    color: #513916;
+}
+
+[data-theme="dark"] .joker-label,
+[data-theme="dark"] .field .joker-label {
+    color: #e5ba76;
+}
+
+[data-theme="dark"] .five-label,
+[data-theme="dark"] .field .five-label {
+    color: #d3b3ff;
+}
+
+[data-theme="dark"] .seven-label,
+[data-theme="dark"] .field .seven-label {
+    color: #88d4ef;
+}
+
+@media (max-width: 370px) {
+    main {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .player,
+    .panel {
+        padding: 12px;
+    }
+
+    .counter button {
+        width: 34px;
+    }
+
+    .counter input {
+        width: 37px;
+    }
+
+    .field .value {
+        width: 45px;
+    }
+
+    .step {
+        font-size: 11px;
+    }
+
+    .step i {
+        width: 20px;
+        height: 20px;
+    }
+
+    .hero {
+        padding: 19px;
+    }
+}
+
+@media (min-width: 650px) {
+    .hero {
+        padding: 30px;
+    }
+
+    .player,
+    .panel {
+        padding: 22px;
+    }
+
+    .field {
+        gap: 16px;
+    }
+
+    .counter button {
+        width: 46px;
+    }
+
+    .numeric {
+        width: 145px;
+    }
 }
