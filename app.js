@@ -2,20 +2,17 @@
 'use strict';
 
 (() => {
-    const STORAGE_KEY = 'canasta-v7';
-    const SETTINGS_KEY = 'canasta-v7-rates';
+    const STORAGE_KEY = 'canasta-v9';
+    const SETTINGS_KEY = 'canasta-v9-rates';
     const THEME_KEY = 'canasta-theme';
+    const { t, format } = canastaI18n;
 
     const ROUND_COUNT = 4;
     const MAX_VALUE = 999999;
 
-    const FIXED_RATES = Object.freeze({
-        three: 100,
-        red: 500,
-        black: 300
-    });
-
     const DEFAULT_CUSTOM_RATES = Object.freeze({
+        red: 500,
+        black: 300,
         joker: 800,
         five: 2500,
         seven: 3500
@@ -24,45 +21,49 @@
     const COUNTERS = Object.freeze([
         {
             key: 'three',
-            title: '♥ 3 rouges',
-            className: 'red'
+            className: 'red',
+            single: false
         },
         {
             key: 'red',
-            title: 'Canastas rouges',
-            className: 'red'
+            className: 'red',
+            single: false
         },
         {
             key: 'black',
-            title: 'Canastas noires',
-            className: ''
+            className: '',
+            single: false
         },
         {
             key: 'joker',
-            title: 'Canastas de jokers',
-            className: 'joker-label'
+            className: 'joker-label',
+            single: true
         },
         {
             key: 'five',
-            title: 'Canastas de 5',
-            className: 'five-label'
+            className: 'five-label',
+            single: true
         },
         {
             key: 'seven',
-            title: 'Canastas de 7',
-            className: 'seven-label'
+            className: 'seven-label',
+            single: true
         }
     ]);
 
+    /**
+     * @param {string} selector
+     * @param {ParentNode} [root]
+     */
     const $ = (selector, root = document) =>
         root.querySelector(selector);
 
+    /**
+     * @param {string} selector
+     * @param {ParentNode} [root]
+     */
     const $$ = (selector, root = document) =>
         [...root.querySelectorAll(selector)];
-
-    const numberFormatter = new Intl.NumberFormat('fr-FR');
-
-    const format = (number) => numberFormatter.format(number);
 
     function integer(value, positive = false) {
         const number = Number(value);
@@ -94,9 +95,9 @@
 
     function loadRates() {
         try {
-            return validateRates(
-                JSON.parse(localStorage.getItem(SETTINGS_KEY))
-            );
+            const saved = localStorage.getItem(SETTINGS_KEY)
+                ?? localStorage.getItem('canasta-v9-rates');
+            return validateRates(JSON.parse(saved));
         } catch {
             return { ...DEFAULT_CUSTOM_RATES };
         }
@@ -106,7 +107,7 @@
 
     function rates() {
         return {
-            ...FIXED_RATES,
+            three: 100,
             ...(state.stage === 0 ? customRates : state.rates)
         };
     }
@@ -131,6 +132,7 @@
         }));
     }
 
+    /** @param {string[]} [players] */
     function initialState(players = ['', '']) {
         return {
             stage: 0,
@@ -174,8 +176,16 @@
     }
 
     function playerName(index) {
-        return state.players[index].trim()
-            || `Joueur ${index + 1}`;
+        return state.players[index].trim();
+    }
+
+    function nicknameError(name) {
+        const trimmed = name.trim();
+        if (!trimmed) return 'requiredName';
+        if (/^(?:joueur|player)[\s_-]*\d+$/i.test(trimmed.normalize('NFKC'))) {
+            return 'genericName';
+        }
+        return '';
     }
 
     function validateState(raw) {
@@ -189,6 +199,7 @@
             return null;
         }
 
+        /** @type {string[]} */
         const players = raw.players.map((name) => {
             return name.slice(0, 40);
         });
@@ -247,9 +258,9 @@
                 three: integer(entry.three, true),
                 red: integer(entry.red, true),
                 black: integer(entry.black, true),
-                joker: integer(entry.joker ?? 0, true),
-                five: integer(entry.five ?? 0, true),
-                seven: integer(entry.seven ?? 0, true),
+                joker: Math.min(1, integer(entry.joker, true)),
+                five: Math.min(1, integer(entry.five, true)),
+                seven: Math.min(1, integer(entry.seven, true)),
                 cards: integer(entry.cards)
             }));
 
@@ -285,6 +296,7 @@
         try {
             const keys = [
                 STORAGE_KEY,
+                'canasta-v7',
                 'canasta-v5',
                 'canasta-v4'
             ];
@@ -308,6 +320,11 @@
     }
 
     let state = loadState();
+    /** @type {string[]|null} */
+    let repairNames = null;
+    if (state.stage !== 0 && state.players.some(nicknameError)) {
+        repairNames = state.players.map(name => nicknameError(name) ? '' : name);
+    }
 
     function save() {
         try {
@@ -317,13 +334,20 @@
             );
 
             $('#storage').textContent =
-                '✓ Partie sauvegardée sur cet appareil';
+                t('saved');
         } catch {
             $('#storage').textContent =
-                'Sauvegarde indisponible sur ce navigateur.';
+                t('storageUnavailable');
         }
     }
 
+    /**
+     * @template {keyof HTMLElementTagNameMap} K
+     * @param {K} tag
+     * @param {string} [className]
+     * @param {string|number|null} [text]
+     * @returns {HTMLElementTagNameMap[K]}
+     */
     function node(tag, className = '', text = null) {
         const element = document.createElement(tag);
 
@@ -351,6 +375,13 @@
         return element;
     }
 
+    /**
+     * @template {keyof HTMLElementTagNameMap} K
+     * @param {K} tag
+     * @param {string} className
+     * @param {...(Node|string)} children
+     * @returns {HTMLElementTagNameMap[K]}
+     */
     function group(tag, className, ...children) {
         const element = node(tag, className);
 
@@ -392,7 +423,7 @@
     function progress() {
         const bar = node('div', 'progress');
 
-        bar.setAttribute('aria-label', 'Progression');
+        bar.setAttribute('aria-label', t('progress'));
 
         state.rounds.forEach((round, index) => {
             const className =
@@ -410,21 +441,21 @@
         return bar;
     }
 
-    function renderSteps() {
+    function renderSteps(stage) {
         const steps = $('#steps');
 
         steps.replaceChildren();
 
-        ['Joueurs', 'Manches', 'Résultat'].forEach((title, index) => {
+        ['players', 'rounds', 'result'].forEach((key, index) => {
             if (index) {
                 steps.append(
                     node('span', 'step-line')
                 );
             }
 
-            const className = index === state.stage
+            const className = index === stage
                 ? 'active'
-                : index < state.stage
+                : index < stage
                     ? 'done'
                     : '';
 
@@ -434,12 +465,12 @@
                 node(
                     'i',
                     '',
-                    index < state.stage ? '✓' : index + 1
+                    index < stage ? '✓' : index + 1
                 ),
-                document.createTextNode(title)
+                document.createTextNode(t(key))
             );
 
-            if (index === state.stage) {
+            if (index === stage) {
                 step.setAttribute('aria-current', 'step');
             }
 
@@ -454,27 +485,45 @@
     }
 
     function renderSetup() {
-        const panel = node('div', 'panel');
+        const panel = node('form', 'panel');
+        panel.id = 'players-form';
+        const names = repairNames ?? state.players;
 
-        state.players.forEach((name, index) => {
+        function validateNickname(input) {
+            const error = nicknameError(input.value);
+            input.setCustomValidity(error ? t(error) : '');
+        }
+
+        names.forEach((name, index) => {
             const input = node('input', 'input');
 
             input.type = 'text';
             input.maxLength = 40;
-            input.placeholder = `Joueur ${index + 1}`;
-            input.value = name;
+            input.required = true;
+            input.pattern = '.*\\S.*';
+            input.placeholder = t('nickname');
+            input.value = String(name);
             input.dataset.name = String(index);
 
             input.setAttribute(
                 'aria-label',
-                `Nom du joueur ${index + 1}`
+                t('playerName', { number: index + 1 })
             );
 
-            input.addEventListener('input', () => {
-                state.players[index] = input.value.slice(0, 40);
-
-                save();
+            input.addEventListener('invalid', () => {
+                validateNickname(input);
             });
+
+            input.addEventListener('input', () => {
+                validateNickname(input);
+                names[index] = input.value.slice(0, 40);
+
+                if (!repairNames) save();
+            });
+
+            const row = group('div', 'name-row', node('span', 'avatar', index + 1), input);
+            panel.append(row);
+            if (repairNames) return;
 
             const remove = button('×', 'remove', () => {
                 if (state.players.length <= 2) {
@@ -490,22 +539,14 @@
 
             remove.setAttribute(
                 'aria-label',
-                `Retirer le joueur ${index + 1}`
+                t('removePlayer', { number: index + 1 })
             );
 
-            panel.append(
-                group(
-                    'div',
-                    'name-row',
-                    node('span', 'avatar', index + 1),
-                    input,
-                    remove
-                )
-            );
+            row.append(remove);
         });
 
-        panel.append(
-            button('＋ Ajouter un joueur', 'add', () => {
+        if (!repairNames) panel.append(
+            button(t('addPlayer'), 'add', () => {
                 state.players.push('');
 
                 render();
@@ -515,41 +556,57 @@
             node(
                 'p',
                 'hint',
-                '2 joueurs minimum. Aucun maximum prédéfini.'
+                t('minimumPlayers')
             )
         );
 
         $('#app').replaceChildren(
             hero(
-                'Nouvelle partie',
-                node('h1', '', 'À qui le tour ?'),
+                t(repairNames ? 'savedGame' : 'newGame'),
+                node('h1', '', t(repairNames ? 'confirmNicknames' : 'setupTitle')),
                 node(
                     'p',
                     '',
-                    'Ajoutez les joueurs autour de la table. La partie se joue en quatre manches.'
+                    t(repairNames ? 'repairDescription' : 'setupDescription')
                 )
             ),
             sectionHeading(
-                'Les joueurs',
-                `${state.players.length} joueurs`
+                t('playerHeading'),
+                t('playerCount', { count: state.players.length })
             ),
             panel
         );
 
-        renderActions(
-            button('Commencer la partie →', 'primary', () => {
-                state.players = state.players.map((_, index) => {
-                    return playerName(index);
-                });
+        panel.addEventListener('submit', (event) => {
+            event.preventDefault();
 
+            const inputs = $$('[data-name]', panel);
+            inputs.forEach(validateNickname);
+            if (!panel.reportValidity()) {
+                return;
+            }
+
+            state.players = inputs.map((input) => {
+                return input.value.trim();
+            });
+
+            if (repairNames) {
+                repairNames = null;
+            } else {
                 state.rates = { ...customRates };
                 state.rounds = freshRounds(state.players);
                 state.stage = 1;
                 state.round = 0;
+            }
 
-                render(true);
-            })
-        );
+            render(true);
+        });
+
+        const start = node('button', 'primary', t(repairNames ? 'continueGame' : 'start'));
+        start.type = 'submit';
+        start.setAttribute('form', panel.id);
+
+        renderActions(start);
     }
 
     function numberInput(index, entry, key, title, positive) {
@@ -598,7 +655,8 @@
         return input;
     }
 
-    function counter(index, entry, { key, title, className }) {
+    function counter(index, entry, { key, className, single }) {
+        const title = t(key);
         const label = group(
             'div',
             `label ${className}`,
@@ -606,7 +664,9 @@
             node(
                 'small',
                 '',
-                `${format(rates()[key])} pts / ${key === 'three' ? 'carte' : 'canasta'}`
+                t(key === 'three' ? 'rateCard' : 'rateCanasta', {
+                    value: format(rates()[key])
+                })
             )
         );
 
@@ -616,6 +676,31 @@
             bonus.dataset.threeBonus = '';
 
             label.append(bonus);
+        }
+
+        const value = node('span', 'value');
+
+        value.dataset.sub = key;
+
+        if (single) {
+            const checkbox = node('input');
+            checkbox.type = 'checkbox';
+            checkbox.checked = entry[key] === 1;
+            checkbox.dataset.key = key;
+            checkbox.setAttribute('aria-label', `${playerName(index)} : ${title}`);
+
+            checkbox.addEventListener('change', () => {
+                entry[key] = Number(checkbox.checked);
+                refreshRound();
+            });
+
+            return group(
+                'div',
+                'field',
+                label,
+                group('label', 'special-counter', checkbox),
+                value
+            );
         }
 
         const input = numberInput(
@@ -643,7 +728,7 @@
 
         minus.setAttribute(
             'aria-label',
-            `Retirer : ${title}`
+            t('removeCounter', { title })
         );
 
         minus.dataset.minus = key;
@@ -654,12 +739,8 @@
 
         plus.setAttribute(
             'aria-label',
-            `Ajouter : ${title}`
+            t('addCounter', { title })
         );
-
-        const value = node('span', 'value');
-
-        value.dataset.sub = key;
 
         return group(
             'div',
@@ -677,7 +758,7 @@
     }
 
     function signedCards(index, entry) {
-        const title = 'Points des cartes';
+        const title = t('cards');
 
         const input = numberInput(
             index,
@@ -701,7 +782,7 @@
 
         sign.setAttribute(
             'aria-label',
-            'Inverser le signe des points des cartes'
+            t('invertCards')
         );
 
         return group(
@@ -714,7 +795,7 @@
                 node(
                     'small',
                     '',
-                    'Total net, positif ou négatif'
+                    t('netCards')
                 )
             ),
             group(
@@ -762,7 +843,7 @@
                     'div',
                     'score',
                     scoreText,
-                    node('small', '', 'pts manche')
+                    node('small', '', t('roundPoints'))
                 )
             ),
             ...COUNTERS.map((config) => {
@@ -775,7 +856,7 @@
                 node(
                     'span',
                     '',
-                    'Cumul après cette manche'
+                    t('cumulative')
                 ),
                 total
             )
@@ -818,7 +899,7 @@
             'h1',
             '',
             document.createTextNode(
-                `Manche ${state.round + 1} `
+                t('round', { number: state.round + 1 }) + ' '
             ),
             node(
                 'span',
@@ -828,12 +909,12 @@
         );
 
         const banner = hero(
-            `Partie en cours · ${state.players.length} joueurs`,
+            t('inProgress', { count: state.players.length }),
             title,
             node(
                 'p',
                 '',
-                'Indiquez les points obtenus par chaque joueur.'
+                t('roundDescription')
             )
         );
 
@@ -841,7 +922,7 @@
 
         const nav = node('nav', 'roundnav');
 
-        nav.setAttribute('aria-label', 'Manches');
+        nav.setAttribute('aria-label', t('rounds'));
 
         state.rounds.forEach((item, index) => {
             const className = index === state.round
@@ -851,7 +932,7 @@
                     : '';
 
             const tab = button(
-                `M. ${index + 1}${item.done ? ' ✓' : ''}`,
+                t('roundShort', { number: index + 1 }) + (item.done ? ' ✓' : ''),
                 className,
                 () => goToRound(index)
             );
@@ -889,12 +970,12 @@
             node(
                 'h2',
                 '',
-                'Qui a terminé en premier ?'
+                t('firstFinisher')
             ),
             node(
                 'p',
                 '',
-                'Un seul joueur reçoit les 100 points de sortie.'
+                t('finisherDescription')
             ),
             finishers,
             error
@@ -905,8 +986,8 @@
             nav,
             panel,
             sectionHeading(
-                'Points des joueurs',
-                `Manche ${state.round + 1}`
+                t('playerPoints'),
+                t('round', { number: state.round + 1 })
             ),
             ...state.players.map((_, index) => {
                 return playerCard(round, index);
@@ -917,7 +998,7 @@
 
         if (state.round > 0) {
             actions.push(
-                button('← Retour', 'secondary', () => {
+                button(t('back'), 'secondary', () => {
                     goToRound(state.round - 1);
                 })
             );
@@ -926,8 +1007,8 @@
         actions.push(
             button(
                 state.round === ROUND_COUNT - 1
-                    ? 'Voir le classement final →'
-                    : `Valider la manche ${state.round + 1} →`,
+                    ? t('finalRanking')
+                    : t('validateRound', { number: state.round + 1 }),
                 'primary',
                 validateRound
             )
@@ -976,25 +1057,27 @@
 
             $('[data-bonus]', card).textContent =
                 round.finisher === index
-                    ? 'Sortie : +100 pts'
-                    : 'Pas de bonus de sortie';
+                    ? t('finishBonus')
+                    : t('noFinishBonus');
 
-            for (const { key } of COUNTERS) {
+            for (const { key, single } of COUNTERS) {
                 $(`[data-sub="${key}"]`, card).textContent =
                     format(subtotal(entry, key));
 
-                $(`[data-minus="${key}"]`, card).disabled =
-                    entry[key] === 0;
+                if (!single) {
+                    $(`[data-minus="${key}"]`, card).disabled =
+                        entry[key] === 0;
+                }
             }
 
             $('[data-three-bonus]', card).textContent =
                 entry.three >= 7
-                    ? '✓ Bonus de 300 pts inclus'
-                    : '7 cartes = 1 000 pts';
+                    ? t('threeBonus')
+                    : t('threeTarget');
 
             const cumul = $('[data-cumul]', card);
 
-            cumul.textContent = `${format(total)} pts`;
+            cumul.textContent = t('points', { value: format(total) });
 
             cumul.classList.toggle(
                 'negative',
@@ -1012,7 +1095,7 @@
 
         if (round.finisher === null) {
             $('#roundError').textContent =
-                'Sélectionnez le joueur qui a terminé en premier.';
+                t('selectFinisher');
 
             window.scrollTo(0, 0);
 
@@ -1034,11 +1117,11 @@
         const heading = group(
             'tr',
             '',
-            node('th', '', 'Joueur'),
+            node('th', '', t('playerColumn')),
             ...state.rounds.map((_, index) => {
-                return node('th', '', `M. ${index + 1}`);
+                return node('th', '', t('roundShort', { number: index + 1 }));
             }),
-            node('th', '', 'Total')
+            node('th', '', t('total'))
         );
 
         const body = node('tbody');
@@ -1099,15 +1182,15 @@
         });
 
         const title = winners.length > 1
-            ? 'Égalité !'
-            : `Bravo ${playerName(winners[0].index)} !`;
+            ? t('tie')
+            : t('winner', { name: playerName(winners[0].index) });
 
         const description = winners.length > 1
-            ? ' · Première place ex æquo'
-            : ' · Victoire de la partie';
+            ? t('tiedFirst')
+            : t('victory');
 
         const banner = hero(
-            `${ROUND_COUNT} manches terminées`,
+            t('finishedRounds', { count: ROUND_COUNT }),
             node('h1', '', title),
             group(
                 'p',
@@ -1115,7 +1198,7 @@
                 node(
                     'strong',
                     'winner',
-                    `${format(ranked[0].total)} points`
+                    t('longPoints', { value: format(ranked[0].total) })
                 ),
                 document.createTextNode(description)
             )
@@ -1152,7 +1235,7 @@
                     node(
                         'span',
                         `rscore ${negative(total)}`,
-                        `${format(total)} pts`
+                        t('points', { value: format(total) })
                     )
                 )
             );
@@ -1160,20 +1243,20 @@
 
         $('#app').replaceChildren(
             banner,
-            sectionHeading('Classement final'),
+            sectionHeading(t('ranking')),
             panel,
-            sectionHeading('Feuille de scores'),
+            sectionHeading(t('scoreSheet')),
             scoreTable()
         );
 
         renderActions(
-            button('Corriger', 'secondary', () => {
+            button(t('correct'), 'secondary', () => {
                 state.stage = 1;
                 state.round = 0;
 
                 render(true);
             }),
-            button('Nouvelle partie', 'primary', () => {
+            button(t('newGame'), 'primary', () => {
                 state = initialState([...state.players]);
 
                 render(true);
@@ -1182,9 +1265,10 @@
     }
 
     function render(scroll = false) {
-        renderSteps();
+        const stage = repairNames ? 0 : state.stage;
+        renderSteps(stage);
 
-        if (state.stage === 0) {
+        if (stage === 0) {
             renderSetup();
         } else if (state.stage === 1) {
             renderRound();
@@ -1236,27 +1320,63 @@
 
     const settings = $('#settings');
     const rateForm = $('#rate-form');
+    /** @type {HTMLSelectElement} */
+    const languageSelect = document.querySelector('#language-select');
+
+    function updateRateValidity(input) {
+        input.setCustomValidity('');
+        if (!input.validity.valid) {
+            input.setCustomValidity(t('invalidRate', { max: format(MAX_VALUE) }));
+        }
+    }
+
+    rateForm.addEventListener('input', (event) => {
+        updateRateValidity(event.target);
+    });
+
+    function localizedText(selector, key) {
+        const element = $(selector);
+        element.dataset.i18n = key;
+        element.textContent = t(key);
+    }
+
+    function applyLanguage() {
+        const showFinisherError = Boolean($('#roundError')?.textContent);
+        canastaI18n.translateDocument();
+        languageSelect.value = canastaI18n.language;
+        $$('input', rateForm).forEach(updateRateValidity);
+
+        render();
+        if (showFinisherError) {
+            localizedText('#roundError', 'selectFinisher');
+        }
+    }
+
+    languageSelect.addEventListener('change', () => {
+        canastaI18n.setLanguage(languageSelect.value);
+        applyLanguage();
+    });
 
     $('#settings-toggle').addEventListener('click', () => {
         const locked = state.stage !== 0;
 
-        const values = locked
-            ? state.rates
-            : customRates;
+        const values = rates();
 
         for (const key of Object.keys(DEFAULT_CUSTOM_RATES)) {
             const input = $(`#rate-${key}`);
 
             input.value = String(values[key]);
             input.disabled = locked;
+            updateRateValidity(input);
         }
 
         $('#save-rates').disabled = locked;
         $('#reset-rates').disabled = locked;
 
-        $('#rate-message').textContent = locked
-            ? 'Barème verrouillé jusqu’à la prochaine partie.'
-            : 'Ces valeurs seront utilisées pour toute la prochaine partie.';
+        localizedText(
+            '#rate-message',
+            locked ? 'ratesLocked' : 'ratesAvailable'
+        );
 
         settings.showModal();
     });
@@ -1298,11 +1418,9 @@
                 JSON.stringify(customRates)
             );
 
-            $('#rate-message').textContent =
-                'Barème enregistré.';
+            localizedText('#rate-message', 'ratesSaved');
         } catch {
-            $('#rate-message').textContent =
-                'Barème appliqué, mais stockage indisponible.';
+            localizedText('#rate-message', 'ratesUnavailable');
         }
     });
 
@@ -1312,7 +1430,9 @@
         }
 
         for (const [key, value] of Object.entries(DEFAULT_CUSTOM_RATES)) {
-            $(`#rate-${key}`).value = String(value);
+            const input = $(`#rate-${key}`);
+            input.value = String(value);
+            updateRateValidity(input);
         }
 
         rateForm.requestSubmit();
@@ -1329,9 +1449,9 @@
 
         const physical = screen.orientation?.type;
 
-        const landscape = mobile && physical
+        const landscape = mobile && (physical
             ? physical.startsWith('landscape')
-            : landscapeQuery.matches;
+            : landscapeQuery.matches);
 
         if (landscape && settings.open) {
             settings.close();
@@ -1396,8 +1516,7 @@
         installPrompt = null;
         installButton.hidden = true;
 
-        $('#install-help').textContent =
-            'Application installée.';
+        localizedText('#install-help', 'installed');
     });
 
     const isStandalone =
@@ -1405,8 +1524,7 @@
         Reflect.get(navigator, 'standalone') === true;
 
     if (isStandalone) {
-        $('#install-help').textContent =
-            'Application ouverte en mode installé.';
+        localizedText('#install-help', 'standalone');
     }
 
     if (
@@ -1418,19 +1536,16 @@
             .register('./sw.js')
             .then(() => navigator.serviceWorker.ready)
             .then(() => {
-                $('#offline-status').textContent =
-                    'Prête pour une utilisation hors connexion.';
+                localizedText('#offline-status', 'offlineReady');
             })
             .catch(() => {
-                $('#offline-status').textContent =
-                    'Mode hors connexion indisponible.';
+                localizedText('#offline-status', 'offlineUnavailable');
             });
     } else {
-        $('#offline-status').textContent =
-            'Installation et cache hors ligne : hébergement HTTPS requis.';
+        localizedText('#offline-status', 'httpsRequired');
     }
 
     applyTheme();
 
-    render();
+    applyLanguage();
 })();

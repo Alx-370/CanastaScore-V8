@@ -34,6 +34,7 @@
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <link rel="stylesheet" href="style.css">
 
+    <script src="i18n.js" defer></script>
     <script src="app.js" defer></script>
 </head>
 
@@ -49,7 +50,7 @@
 
         <div>
             <strong>canasta<span>.</span></strong>
-            <small>La feuille de scores</small>
+            <small data-i18n="tagline">La feuille de scores</small>
         </div>
 
     </div>
@@ -61,7 +62,9 @@
                 class="theme-toggle"
                 type="button"
                 aria-label="Paramètres"
-                title="Paramètres">
+                title="Paramètres"
+                data-i18n-aria="settings"
+                data-i18n-title="settings">
 
             <svg
                     class="icon icon-settings"
@@ -88,7 +91,7 @@
 
         </button>
 
-        <span class="version">V8.1</span>
+        <span class="version">V9.0.0</span>
 
     </div>
 </header>
@@ -97,7 +100,8 @@
 
     <nav
             id="steps"
-            aria-label="Étapes de la partie">
+            aria-label="Étapes de la partie"
+            data-i18n-aria="steps">
     </nav>
 
     <section id="app"></section>
@@ -114,13 +118,14 @@
 
     <div class="settings-head">
 
-        <h2 id="settings-title">Paramètres</h2>
+        <h2 id="settings-title" data-i18n="settings">Paramètres</h2>
 
         <button
                 id="close-settings"
                 class="close-settings"
                 type="button"
-                aria-label="Fermer">
+                aria-label="Fermer"
+                data-i18n-aria="close">
 
             <svg
                     class="icon icon-close"
@@ -143,7 +148,7 @@
 
     <section class="settings-section">
 
-        <h3>Apparence</h3>
+        <h3 data-i18n="appearance">Apparence</h3>
 
         <div class="theme-options">
 
@@ -177,7 +182,7 @@
 
                 </svg>
 
-                <span>Mode clair</span>
+                <span data-i18n="light">Mode clair</span>
 
                 <svg
                         class="icon icon-check"
@@ -224,7 +229,7 @@
 
                 </svg>
 
-                <span>Mode sombre</span>
+                <span data-i18n="dark">Mode sombre</span>
 
                 <svg
                         class="icon icon-check"
@@ -249,13 +254,60 @@
 
     <section class="settings-section">
 
-        <h3>Barème personnalisé</h3>
+        <h3><label for="language-select" data-i18n="language">Langue</label></h3>
+
+        <select id="language-select" class="input">
+            <option value="fr" lang="fr">Français</option>
+            <option value="en" lang="en">English</option>
+        </select>
+
+    </section>
+
+    <section class="settings-section">
+
+        <h3 data-i18n="customRates">Barème personnalisé</h3>
 
         <form id="rate-form">
 
+            <label class="rate-row" for="rate-red">
+
+                <span class="red" data-i18n="rateRed">Canasta rouge</span>
+
+                <input
+                        id="rate-red"
+                        class="input"
+                        type="number"
+                        min="0"
+                        max="999999"
+                        step="1"
+                        inputmode="numeric"
+                        required>
+
+                <span data-i18n="pts">pts</span>
+
+            </label>
+
+            <label class="rate-row" for="rate-black">
+
+                <span data-i18n="rateBlack">Canasta noire</span>
+
+                <input
+                        id="rate-black"
+                        class="input"
+                        type="number"
+                        min="0"
+                        max="999999"
+                        step="1"
+                        inputmode="numeric"
+                        required>
+
+                <span data-i18n="pts">pts</span>
+
+            </label>
+
             <label class="rate-row" for="rate-joker">
 
-                    <span class="joker-label">
+                    <span class="joker-label" data-i18n="joker">
                         Canasta de jokers
                     </span>
 
@@ -269,13 +321,13 @@
                         inputmode="numeric"
                         required>
 
-                pts
+                <span data-i18n="pts">pts</span>
 
             </label>
 
             <label class="rate-row" for="rate-five">
 
-                    <span class="five-label">
+                    <span class="five-label" data-i18n="five">
                         Canasta de 5
                     </span>
 
@@ -289,13 +341,13 @@
                         inputmode="numeric"
                         required>
 
-                pts
+                <span data-i18n="pts">pts</span>
 
             </label>
 
             <label class="rate-row" for="rate-seven">
 
-                    <span class="seven-label">
+                    <span class="seven-label" data-i18n="seven">
                         Canasta de 7
                     </span>
 
@@ -309,7 +361,7 @@
                         inputmode="numeric"
                         required>
 
-                pts
+                <span data-i18n="pts">pts</span>
 
             </label>
 
@@ -322,7 +374,8 @@
             <button
                     id="save-rates"
                     class="primary settings-button"
-                    type="submit">
+                    type="submit"
+                    data-i18n="saveRates">
 
                 Enregistrer
 
@@ -331,7 +384,8 @@
             <button
                     id="reset-rates"
                     class="secondary settings-button"
-                    type="button">
+                    type="button"
+                    data-i18n="resetRates">
 
                 Rétablir les valeurs par défaut
 
@@ -343,19 +397,20 @@
 
     <section class="settings-section">
 
-        <h3>Installation</h3>
+        <h3 data-i18n="installation">Installation</h3>
 
         <button
                 id="install-app"
                 class="primary settings-button"
                 type="button"
+                data-i18n="installApp"
                 hidden>
 
             Installer Canasta
 
         </button>
 
-        <p id="install-help" class="hint">
+        <p id="install-help" class="hint" data-i18n="installHelp">
             Depuis le menu du navigateur :
             Installer l’application ou Ajouter à l’écran d’accueil.
         </p>
@@ -407,11 +462,11 @@
 
     </div>
 
-    <h1 id="rotate-title">
+    <h1 id="rotate-title" data-i18n="rotate">
         Tournez votre téléphone
     </h1>
 
-    <p>
+    <p data-i18n="portrait">
         Canasta se joue uniquement en mode vertical.
     </p>
 

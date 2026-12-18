@@ -3,12 +3,13 @@
 
 const CACHE_PREFIX = `canasta-${self.registration.scope}-`;
 
-const CACHE_NAME = `${CACHE_PREFIX}v8.1.0`;
+const CACHE_NAME = `${CACHE_PREFIX}v9.0.0`;
 
 const FILES = [
     './',
     './index.html',
     './style.css',
+    './i18n.js',
     './app.js',
     './manifest.webmanifest',
     './icons/icon-192.png',
@@ -35,7 +36,7 @@ self.addEventListener('install', (event) => {
                 });
             });
 
-            return cache.addAll(requests);
+            return cache.addAll(requests).then(() => self.skipWaiting());
         })
     );
 });

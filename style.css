@@ -27,7 +27,8 @@ body {
 }
 
 button,
-input {
+input,
+select {
     font: inherit;
 }
 
@@ -42,7 +43,8 @@ button:disabled {
 }
 
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible {
     outline: 3px solid #d5ab61;
     outline-offset: 2px;
 }
@@ -512,6 +514,23 @@ main {
     padding: 8px 0;
     min-height: 42px;
     font-variant-numeric: tabular-nums;
+}
+
+.special-counter {
+    display: grid;
+    place-items: center;
+    width: 130px;
+    min-height: 42px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.special-counter input {
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    accent-color: var(--green);
+    cursor: pointer;
 }
 
 .numeric {
@@ -1094,6 +1113,10 @@ body:has(#settings[open]) {
         width: 37px;
     }
 
+    .special-counter {
+        width: 111px;
+    }
+
     .field .value {
         width: 45px;
     }
@@ -1128,6 +1151,10 @@ body:has(#settings[open]) {
 
     .counter button {
         width: 46px;
+    }
+
+    .special-counter {
+        width: 142px;
     }
 
     .numeric {
