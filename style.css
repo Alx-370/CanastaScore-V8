@@ -783,6 +783,25 @@ input[type="number"] {
     background: #07150eb3;
 }
 
+#rate-toast {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: max-content;
+    max-width: calc(100% - 32px);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border-radius: 14px;
+    background: var(--green);
+    color: var(--paper);
+    box-shadow: 0 4px 16px #0003;
+    font-weight: 650;
+    pointer-events: none;
+}
+
 body:has(#settings[open]) {
     overflow: hidden;
 }

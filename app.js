@@ -1320,6 +1320,16 @@
 
     const settings = $('#settings');
     const rateForm = $('#rate-form');
+    const rateToast = $('#rate-toast');
+    let toastTimer;
+
+    function hideRateToast() {
+        clearTimeout(toastTimer);
+        rateToast.hidden = true;
+    }
+
+    settings.addEventListener('close', hideRateToast);
+
     /** @type {HTMLSelectElement} */
     const languageSelect = document.querySelector('#language-select');
 
@@ -1331,6 +1341,7 @@
     }
 
     rateForm.addEventListener('input', (event) => {
+        hideRateToast();
         updateRateValidity(event.target);
     });
 
@@ -1419,7 +1430,11 @@
             );
 
             localizedText('#rate-message', 'ratesSaved');
+            clearTimeout(toastTimer);
+            rateToast.hidden = false;
+            toastTimer = setTimeout(hideRateToast, 3000);
         } catch {
+            hideRateToast();
             localizedText('#rate-message', 'ratesUnavailable');
         }
     });

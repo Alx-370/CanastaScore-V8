@@ -3,7 +3,7 @@
 
 const CACHE_PREFIX = `canasta-${self.registration.scope}-`;
 
-const CACHE_NAME = `${CACHE_PREFIX}v9.0.0`;
+const CACHE_NAME = `${CACHE_PREFIX}v9.0.0-3`;
 
 const FILES = [
     './',
